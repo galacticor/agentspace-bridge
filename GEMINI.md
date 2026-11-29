@@ -22,6 +22,9 @@ Use **IOH Agentspace** strictly for tasks that require **IOH enterprise data, IO
    - **Trim Terminal Noise:** Pipe verbose CLI outputs (`pytest`, SQL dry-runs, dataframe prints, stack traces) with `--tb=short`, `-q`, or `| head -n 30`.
    - **Compact / Reset:** Start a fresh session or `/compact` every ~40k tokens after completing a milestone.
    - **Model Routing:** Use **Hydrogen** (or **Flash Medium/High** via `/argon-flash`) for local execution; only use `flash-lite` if explicitly specified.
+6. **Gemini Notebook Enterprise (`Agents -> Gemini Notebook` in Web UI — Curated Static Corpora Only):**
+   - **When to Use:** Multi-document domain synthesis (`10-300` static sources, `<= 500k` words/source), strict closed-world citations across vetted CVM/BigQuery/RFC bundles, and **Audio Overviews** / executive study guides. Package Netra/Search `.md` & `.csv` outputs via `python build_notebook_bundle.py --session-tag <8_char_conv_id> --bundle-name <slug>`.
+   - **When NEVER to Use:** Live KPI/SQL queries (use `--agent netra`), broad org-wide discovery (use `--search`), local code/debugging (use local Antigravity / `--advise` / `/apex-orchestrate`), or production `.pptx` builds (use Mode 3A/3B). Note: `v1alpha` Notebook REST API has **no query/chat endpoint**—never build DOM scrapers to chat with notebooks from CLI.
 
 ---
 
@@ -86,6 +89,7 @@ Query internal IOH Confluence pages, Jira tickets, SharePoint documents, OneDriv
 ```powershell
 python agentspace_cli.py "Your IOH Confluence / Jira / SharePoint query here" --search --session-tag <8_char_conv_id>
 ```
+- **Notebook Handoff Shortcut for Mode 3A & Apex:** If you already synthesized a cited brief inside Gemini Notebook Enterprise and saved it locally (e.g., `notebook_brief.md`), skip Stage 1 Agentspace calls completely—pass that local `.md` file directly to the Mode 3A Stage 2 `invoke_subagent` slide builder or `/apex-orchestrate` Phase 1 `spec.md`.
 
 ### 3. Presentation / `.pptx` Generation Architecture (Mode 3A Default vs. Mode 3B On-Demand)
 

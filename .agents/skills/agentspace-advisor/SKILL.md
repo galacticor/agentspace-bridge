@@ -1,20 +1,25 @@
 ---
 name: agentspace-advisor
 description: >-
-  Use Gemini 4 Argon (gemini-4-argon) or Gemini 4 Carbon (gemini-4-carbon) in IOH
+  Use Gemini 4 Neon (gemini-4-neon) or Gemini 4 Carbon (gemini-4-carbon) in IOH
   Agentspace as an external Senior Architect / Advisor when Antigravity is running
   a lighter local model (e.g., Hydrogen). Shares local codebase context efficiently
   via `-f <file_path>` without burning Antigravity output tokens, and writes an
   actionable implementation plan to disk via `-o advisor_plan.md --summary-only`.
 ---
 
-# Agentspace Advisor Mode (Hydrogen Executor + Argon/Carbon Architect)
+# Agentspace Advisor Mode (Hydrogen Executor + Neon/Carbon Architect)
+
+## Model Selection: `gemini-4-neon` (HIGH) vs. `gemini-4-carbon` (HIGH)
+
+- **Default — `gemini-4-neon` + `HIGH` thinking:** Use for almost all advisory tasks (architecture, refactoring, root-cause debugging, science/math/workflow logic). It outperforms `gemini-4-carbon` (`MEDIUM`), is ~2× faster than Carbon, and Agentspace's `ThinkingLevel` caps at `HIGH` (`XHIGH` is rejected with `HTTP 400`).
+- **Override — `gemini-4-carbon` + `HIGH` thinking:** Explicitly pass `--model gemini-4-carbon --thinking HIGH` (or `model="gemini-4-carbon", thinking_level="HIGH"`) **only** when the task involves sprawling, ultra-long-context (`256k–1M` tokens) codebase navigation or long-horizon multi-step agentic audits where Carbon's persistence edges out Neon.
 
 ## When to Use vs. When NOT to Use
 
 - **USE `agentspace-advisor` when:**
   - Antigravity is running a lighter local model (e.g., Hydrogen) and needs deep architectural reasoning, multi-file refactoring plans, or complex root-cause debugging.
-  - You want **Gemini 4 Argon (`gemini-4-argon`)** or **Gemini 4 Carbon (`gemini-4-carbon`)** with `--thinking MEDIUM` (or `--thinking HIGH` when explicitly requested) to review local files and produce a step-by-step implementation manifest.
+  - You want **Gemini 4 Neon (`gemini-4-neon`)** or **Gemini 4 Carbon (`gemini-4-carbon`)** with `--thinking HIGH` to review local files and produce a step-by-step implementation manifest.
 - **DO NOT USE `agentspace-advisor` when:**
   - Performing trivial local edits, simple syntax/lint fixes, or routine unit-test loops. Keep those **100% local in Antigravity**.
 
@@ -25,7 +30,7 @@ description: >-
 1. **Attach Local Files, Directories, or Globs (`files` / `-f`):**
    - Never paste large file contents into the prompt. Pass files, directories (e.g. `src/`), or globs (e.g. `src/**/*.py`) directly so they are read from disk.
 2. **Use `agentspace_advise` (MCP) or `--advise` (CLI):**
-   - Automatically selects `gemini-4-carbon` + `MEDIUM` thinking (override with `--thinking HIGH` / `thinking_level="HIGH"` when needed), attaches a compact repo file tree (`include_tree=True` / `--tree`), injects the **Planner Implementation Manifest** framing, and saves to `advisor_plan.md` with `--summary-only`.
+   - Automatically selects `gemini-4-neon` + `HIGH` thinking (override with `--model gemini-4-carbon --thinking HIGH` / `model="gemini-4-carbon", thinking_level="HIGH"` for `256k–1M` long-context audits), attaches a compact repo file tree (`include_tree=True` / `--tree`), injects the **Planner Implementation Manifest** framing, and saves to `advisor_plan.md` with `--summary-only`.
 3. **Maintain Session Continuity (`session_tag`):**
    - Always pass `session_tag` (`<8_char_conv_id>`) so follow-up turns reuse the same `[agy-bridge]` session without re-uploading earlier files.
 4. **Mandatory `[NEED_CONTEXT]` Follow-Up Gate (NEVER Ignore):**

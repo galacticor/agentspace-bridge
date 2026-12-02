@@ -3712,7 +3712,7 @@ def main():
     parser.add_argument(
         "--advise",
         action="store_true",
-        help="Advisor Planner Mode: use gemini-4-carbon + MEDIUM thinking (override with --thinking HIGH), attach repo tree, inject Implementation Manifest framing, and save to advisor_plan.md (--summary-only)",
+        help="Advisor Planner Mode: use gemini-4-neon + HIGH thinking (override with --model gemini-4-carbon --thinking HIGH), attach repo tree, inject Implementation Manifest framing, and save to advisor_plan.md (--summary-only)",
     )
     parser.add_argument(
         "--tree",
@@ -4087,8 +4087,8 @@ def main():
         if args.pptx_mode and args.pptx_mode.lower() == "default" and not args.agent:
             args.agent = "office-workflow-suite"
 
-        effective_model = "gemini-4-carbon" if (args.advise and args.model == DEFAULT_MODEL) else args.model
-        effective_thinking = "MEDIUM" if (args.advise and args.thinking == DEFAULT_THINKING) else args.thinking
+        effective_model = "gemini-4-neon" if (args.advise and args.model == DEFAULT_MODEL) else args.model
+        effective_thinking = "HIGH" if (args.advise and args.thinking == DEFAULT_THINKING) else args.thinking
         effective_output = args.output_filename or ("advisor_plan.md" if args.advise else None)
         effective_summary = bool(args.summary_only or args.advise or use_native_pptx)
 

@@ -169,14 +169,14 @@ TOOLS = [
                 },
                 "model": {
                     "type": "string",
-                    "default": "gemini-4-carbon",
-                    "description": "Advisor model ID ('gemini-4-carbon' or 'gemini-4-argon').",
+                    "default": "gemini-4-neon",
+                    "description": "Advisor model ID ('gemini-4-neon' default, 'gemini-4-carbon' for 256k-1M long-context/sprawling architecture, or 'gemini-4-argon').",
                 },
                 "thinking_level": {
                     "type": "string",
                     "enum": ["LOW", "MEDIUM", "HIGH", "NONE"],
-                    "default": "MEDIUM",
-                    "description": "Thinking effort level (default: MEDIUM; pass HIGH when explicitly requested).",
+                    "default": "HIGH",
+                    "description": "Thinking effort level (default: HIGH; note Agentspace caps at HIGH, XHIGH is unsupported).",
                 },
                 "session_tag": {
                     "type": "string",
@@ -455,8 +455,8 @@ def handle_request(msg: dict) -> dict | None:
             elif name == "agentspace_advise":
                 res = ask_agentspace(
                     prompt=args["task"],
-                    model_id=args.get("model", "gemini-4-carbon"),
-                    thinking_level=args.get("thinking_level", "MEDIUM"),
+                    model_id=args.get("model", "gemini-4-neon"),
+                    thinking_level=args.get("thinking_level", "HIGH"),
                     input_files=args.get("files"),
                     save_output=True,
                     output_filename=args.get("output_filename", "advisor_plan.md"),

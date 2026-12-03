@@ -28,17 +28,19 @@ description: >-
 
 ## Core Workflow (Advisor as Planner, Small Model as Executor)
 
-1. **Mandatory `cwd` & Static Prefix Guard + Attach Local Files (`files` / `-f`):**
-   - **ALWAYS** pass the explicit repository root to `cwd` (**NEVER** `/` or `$HOME`, which injects OS/app trees and pollutes the `>= 4,096`-token implicit cache prefix).
-   - Never paste large file contents into the prompt. Pass files, directories (e.g. `src/`), or globs (e.g. `src/**/*.py`) directly so they are read from disk.
+1. **Mandatory `cwd` Guard & `>= 4,096`-Token Static Prefix Layout (`files` / `-f`):**
+   - **HARD RULE:** **ALWAYS** pass the explicit repository/project root to `cwd`—**NEVER** `/`, `$HOME`, or `/Applications` (passing `/` injects OS/Electron app trees, explodes tokens, and destroys Gemini 4's `>= 4,096`-token implicit prefix cache).
+   - **Static-Prefix-First Ordering:** Attach stable core files and the frozen repo tree ONCE in Turn 1 (building a `>= 4,096`-token static prefix); place volatile questions, diffs, and tracebacks at the end of the prompt. Never paste large file contents inline.
 2. **Use `agentspace_advise` (MCP) or `--advise` (CLI):**
-   - Automatically selects `gemini-4-neon` + `HIGH` thinking (override with `--model gemini-4-carbon --thinking HIGH` / `model="gemini-4-carbon", thinking_level="HIGH"` for `256k–1M` long-context audits), attaches a compact repo file tree (`include_tree=True` / `--tree`), injects the **Planner Implementation Manifest** framing, and saves to `advisor_plan.md` with `--summary-only`.
+   - Automatically selects `gemini-4-neon` + `HIGH` thinking (override with `gemini-4-carbon` + `HIGH` on a fresh `session_tag` only for `256k–1M` audits), attaches a compact repo file tree, injects the **Planner Implementation Manifest** framing (requiring `OWNS`, `MUST_NOT_TOUCH`, invariants, and verification commands), and saves to `advisor_plan.md` with `--summary-only`. When invoking Gemini 4 API directly from custom pipelines, enforce `response_schema` JSON contracts for machine-consumed handoffs.
 3. **Maintain Session Continuity (`session_tag`):**
    - Attach core stable files once in Turn 1; on follow-up turns reuse `session_tag` (`<8_char_conv_id>`) and attach ONLY newly requested delta files (`REPO FILE TREE UNCHANGED IN SESSION` preserves prefix caching).
-4. **Mandatory `[NEED_CONTEXT]` Follow-Up Gate (NEVER Ignore):**
-   - If the Advisor responds with `[NEED_CONTEXT]` (or `[NEED CONTEXT]`), **STOP — do NOT guess or start editing**. Gather every requested file/command output locally and call `agentspace_advise` / `--advise` again with the **same `session_tag`** (cap at 2–3 rounds) until the Advisor returns a final `<antigravity_spec>` without `[NEED_CONTEXT]`.
-5. **Execute Locally:**
-   - Read the saved `advisor_plan.md` locally and apply the edits + run the verification commands in Antigravity. When executing `advisor_plan.md` locally on Hydrogen, default to `MEDIUM` thinking/effort for deterministic line-level specs and step up to `HIGH` only on test failures or repair loops.
+4. **Hard-Capped `[NEED_CONTEXT]` Follow-Up Gate (NEVER Ignore):**
+   - If the Advisor responds with `[NEED_CONTEXT]` (or `[NEED CONTEXT]`), **STOP — do NOT guess or start editing**. Increment the local round counter (`.apex-orch/advisor_rounds.json` or CLI `--max-rounds 3`). If `round <= 3`, gather every requested file/command output locally and call `agentspace_advise` / `--advise` again with the **same `session_tag`** until the Advisor returns a final `<antigravity_spec>` without `[NEED_CONTEXT]`. If `round > 3`, HARD STOP and escalate to the user.
+5. **Execute Locally (Tiered Hydrogen Effort + Heterogeneous Diff Audit):**
+   - Read `advisor_plan.md` locally and apply edits + verification commands in Antigravity. On Hydrogen, use `LOW` effort for verbatim mechanical specs, `MEDIUM` for standard line-level logic specs, and `HIGH` only on test failures or repair loops. For `R == 1` or `F >= 3` diffs executed on Hydrogen, run a fresh-session Neon `HIGH` verification pass passing ONLY `{advisor_plan.md, combined.diff, gate.log}`.
+6. **Multimodal Visual & Document Audits (Gemini 4 Native Vision / `FunctionResponse`):**
+   - For `.pptx`, `.docx`, `.pdf`, or UI layout bugs, attach rendered PNG screenshots or sliced PDFs directly via `files=["qa/slide_01.png"]` / `-f qa/slide_01.png` rather than describing visual defects in prose. When building custom Gemini 4 MCP/ADK tools, return visual artifacts natively inside multimodal `FunctionResponse` parts (inline bytes or `fileData` URI) with `page_options` slicing and `low` -> `high` per-item resolution.
 
 ### Option A: Zero-Friction MCP (`agentspace_advise`)
 
